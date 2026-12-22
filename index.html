@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Пам'ять про бабусю — v38 · Свічка пам’яті</title>
+<title>Пам'ять про бабусю — v43 · Свічка пам’яті</title>
 <meta name="theme-color" content="#f6e3bd">
 <style>
 :root{color-scheme:light;--paper:#f9e5bf;--ink:#4b3927;--muted:#80694a;--frame:#fff8e8;--line:#a78b6254;--header:78px;--footer:132px}
@@ -529,11 +529,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  border-radius:50%;pointer-events:none;
 }
 
-/* v36 — uninterrupted 40-second sunset clock. All layers share the same camera,
+/* v36 — uninterrupted 60-second sunset clock. All layers share the same camera,
    and even a cottage revealed late inherits the current lighting. */
 #experience{
  --night-opacity:0;--sun-erase:0;--sun-show:0;--sun-pos:54.2%;
- --moon-show:0;--moon-pos:63%;--star-show:0;--art-luma:1;--art-saturation:1;
+ --moon-show:0;--moon-x:0%;--moon-pos:30%;--star-show:0;--art-luma:1;--art-saturation:1;
  --house-luma:1;--house-saturation:1;--cloud-luma:1;--cloud-saturation:1;
  --bird-show:1;--candle-cast:0;--candle-flame:.2;--candle-strength:1;
  --ui-shadow:#fff0d6;--ui-secondary:#6b4b31;
@@ -575,7 +575,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  background:radial-gradient(circle,#ffcf7435 0%,#ffcb7130 26%,#ffc78010 48%,transparent 72%);pointer-events:none;
 }
 #movingMoon{
- left:37%;top:var(--moon-pos);width:3.65%;opacity:var(--moon-show);
+ left:var(--moon-x,37%);top:var(--moon-pos);width:3.65%;opacity:var(--moon-show);
  background:
  radial-gradient(ellipse at 65% 58%,#a0aac047 0 8%,transparent 24%),
  radial-gradient(ellipse at 36% 33%,#a2a9bd52 0 6%,transparent 18%),
@@ -698,6 +698,81 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #experience:not(.interactive-ready) #begin{display:none}
 #experience:not(.interactive-ready) #fallbackNotice{display:block}
 
+/* v39 · ChatGPT: стабільна мобільна камера, компактні панелі,
+   масштаб усієї композиції й незалежна від вибору гілки видимість рамок. */
+html.mobile-camera,html.mobile-camera body{
+ height:100%;overflow:hidden;overscroll-behavior:none;scroll-snap-type:none;scroll-behavior:auto;
+}
+html.mobile-camera .scroll-deck{display:none}
+html.mobile-camera #experience{touch-action:none}
+html.mobile-camera .top,html.mobile-camera .bottom,html.mobile-camera .dialog{touch-action:manipulation}
+html.mobile-camera #viewport,html.mobile-camera .album-card{touch-action:none}
+html.mobile-camera #world{will-change:auto}
+html.mobile-camera .album-card{transition:box-shadow .22s ease}
+html.mobile-camera .hero-caption{transition:none}
+html.mobile-camera .memory-hanger{transition:opacity .22s ease}
+@media (pointer:coarse),(hover:none){
+ :root{--header:54px;--footer:108px}
+ .top,.bottom{left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px))}
+ .top{top:max(4px,env(safe-area-inset-top,0px));min-height:44px;padding:0;gap:5px}
+ .top .ui-button{padding:6px 9px;font-size:12px;border-radius:10px}
+ .zoom-controls{gap:3px}
+ .zoom-controls .zoom-step{min-width:44px;padding:4px;font-size:21px}
+ .zoom-controls .zoom-reset{min-width:58px;padding:5px;font-size:12px}
+ .bottom{bottom:max(4px,env(safe-area-inset-bottom,0px));gap:3px;padding:0}
+ .nav-row{gap:6px}
+ .bottom .ui-button{border-radius:10px;padding:5px 10px;font-size:13px}
+ #introControls{gap:4px}
+ #introControls .context{font-size:12px;line-height:1.25;max-width:min(100%,380px)}
+ #touchHint{display:none}
+ #branchControls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;max-width:460px;width:100%;margin:auto}
+ #branchControls .branch-controls{grid-column:1;grid-row:1;gap:5px;grid-template-columns:44px minmax(50px,1fr) 44px}
+ #branchControls .branch-meta{grid-column:2;grid-row:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0;min-width:58px;line-height:1.1;text-shadow:0 1px 5px var(--ui-shadow)}
+ #photoCounter{font-size:12px;font-variant-numeric:tabular-nums}
+ #trunkBack{font-size:11px;min-height:24px;padding:3px 0}
+ #sectionLabel{font-size:12px;min-width:86px}
+ #rootsMessage .context{font-size:13px}
+ .dialog{touch-action:pan-y}
+}
+@media (orientation:landscape) and (max-height:520px) and (pointer:coarse),(orientation:landscape) and (max-height:520px) and (hover:none){
+ :root{--header:49px;--footer:62px}
+ .bottom{gap:8px}
+ #branchControls{flex:1;max-width:380px}
+ #introControls .context{font-size:11px}
+ #introControls #touchHint{display:none}
+}
+@media (max-width:350px) and (pointer:coarse),(max-width:350px) and (hover:none){
+ :root{--footer:117px}
+ .top .ui-button{font-size:11px;padding:5px 6px}
+ .top>.ui-button svg{display:none}
+ .zoom-controls .zoom-reset{min-width:54px}
+}
+@media(prefers-reduced-motion:reduce){
+ html.mobile-camera .memory-hanger,html.mobile-camera .album-card{transition:none}
+}
+/* v40 — чіткі кнопки переходу, поза системною панеллю iPhone. */
+@media (pointer:coarse),(hover:none){
+ :root{--footer:119px}
+ .bottom{bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
+ #verticalNav .ui-button{min-height:48px;min-width:48px;touch-action:manipulation}
+ #verticalNav{gap:9px}
+}
+@media (orientation:landscape) and (max-height:520px) and (pointer:coarse),(orientation:landscape) and (max-height:520px) and (hover:none){
+ :root{--footer:68px}
+}
+@media (max-width:350px) and (pointer:coarse),(max-width:350px) and (hover:none){
+ :root{--footer:124px}
+}
+/* v41 · A quiet contact shadow is part of the tree plane: it follows the
+   roots, not the viewport. All original artwork and photo anchors remain. */
+#artWorld::before{
+ content:"";position:absolute;left:10%;top:89%;width:80%;height:10.8%;
+ z-index:-1;pointer-events:none;
+ background:radial-gradient(ellipse at 50% 52%,rgba(72,62,44,.22) 0%,rgba(86,75,46,.12) 42%,rgba(99,88,54,.04) 66%,transparent 76%);
+}
+#experience.night-complete #artWorld::before{
+ background:radial-gradient(ellipse at 50% 52%,rgba(16,25,39,.32) 0%,rgba(22,31,44,.16) 42%,rgba(32,42,47,.04) 66%,transparent 76%);
+}
 </style>
 </head>
 <body>
@@ -719,7 +794,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <header class="top">
  <div class="zoom-controls" aria-label="Масштаб дерева">
   <button id="zoomOut" class="ui-button zoom-step" type="button" aria-label="Віддалити">−</button>
-  <button id="zoomReset" class="ui-button zoom-reset" type="button" aria-label="Початковий масштаб">100%</button>
+  <button id="zoomReset" class="ui-button zoom-reset" type="button" aria-label="Скинути масштаб поточного виду" title="Скинути масштаб поточного виду">100%</button>
   <button id="zoomIn" class="ui-button zoom-step" type="button" aria-label="Наблизити">+</button>
  </div>
  <button id="overview" class="ui-button" type="button" title="Повернутися до загального вигляду" hidden>
@@ -744,7 +819,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <footer class="bottom">
  <div id="introControls">
   <p class="context">Тут будуть ніжні слова про бабусю. Її тепло, її усмішка, її руки, що пекли найсмачніші пироги.</p>
-  <p id="touchHint">Свайп — рух по дереву; два пальці — масштаб.</p>
+  <p id="touchHint">Свайп — рух по дереву; два пальці — масштаб. Після наближення перетягніть сцену одним пальцем.</p>
   <p id="fallbackNotice">Попередній перегляд. Для інтерактивного руху відкрийте сторінку в браузері.</p>
   <div class="nav-row"><button class="ui-button wide" id="begin" type="button">Гортай униз <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6"/></svg></button></div>
  </div>
@@ -759,7 +834,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    <button id="right" class="ui-button" type="button" aria-label="Фото праворуч"><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button>
   </div>
  </div>
- <div id="rootsMessage" hidden><p class="context"><strong>Звідки все починалось</strong>Ми пам'ятаємо і любимо.</p></div>
+ <div id="rootsMessage" hidden><p class="context">Ми пам'ятаємо і любимо.</p></div>
  <div id="verticalNav" class="nav-row" hidden>
   <button class="ui-button" id="up" type="button" aria-label="Попередній ярус"><svg viewBox="0 0 24 24"><path d="m6 14 6-6 6 6"/></svg></button>
   <span id="sectionLabel" aria-live="polite"></span>
@@ -811,6 +886,9 @@ const intro="Тут будуть ніжні слова про бабусю. Її
 const $=id=>document.getElementById(id);
 const viewport=$("viewport"),world=$("world"),artWorld=$("artWorld"),landscape=$("landscape"),deck=$("deck"),dialog=$("memoryDialog");
 const reduce=matchMedia("(prefers-reduced-motion: reduce)");
+const mobileNav=matchMedia("(pointer:coarse), (hover:none)");
+let mobileScene=0;
+document.documentElement.classList.toggle("mobile-camera",mobileNav.matches);
 // Separate art layers. The source PNG remains untouched inside this HTML.
 const landscapeImage=$("landscapeImage");
 const panoramaTiles=[],nightPanoramaTiles=[];
@@ -845,6 +923,9 @@ let stops=[],offsets=[],current=0,activeGallery=Array(branches.length).fill(0),u
 let frame=0,lastTime=0,pose=null,lastScrollAt=0,gesture=null,touchGesture=null,suppressClickUntil=0,wheelAt=0,settleTimer=0,lockedY=null;
 let measuredHeight=0,measuredWidth=0,resizing=false;
 let manualZoom=1,manualPanX=0,manualPanY=0,pinchGesture=null,lastZoomLabel="";
+// Gallery visibility is a separate state from camera magnification. A manual
+// zoom does not silently open galleries, and a wide shot closes the old one.
+let galleryManual=false,galleryWide=false;
 const minZoom=.65,maxZoom=2.8;
 const isMemoryOpen=()=>Boolean(dialog.open||dialog.hasAttribute?.("open"));
 const cards=[];
@@ -896,8 +977,8 @@ function makeCard(branch,i,point,type,width){
    else goScene(HERO_SCENE);
    return;
   }
-  if(current!==sceneForBranch(branch)){activeGallery[branch]=0;goScene(sceneForBranch(branch));return}
-  if(activeGallery[branch]!==i){setPhoto(i);return}
+  if(current!==sceneForBranch(branch)){activeGallery[branch]=i;goScene(sceneForBranch(branch));return}
+  if(activeGallery[branch]!==i||galleryManual){setPhoto(i);return}
   openMemory(d);
  });
  return d;
@@ -910,6 +991,7 @@ branches.forEach((b,bi)=>{
 for(let i=0;i<=LAST;i++){const el=document.createElement("section");el.className="stop";deck.appendChild(el);stops.push(el)}
 function updateOffsets(){offsets=stops.map(el=>el.offsetTop)}
 function sceneProgress(){
+ if(mobileNav.matches)return mobileScene;
  const y=window.scrollY;
  if(y<=offsets[0])return 0;
  for(let i=0;i<LAST;i++)if(y<offsets[i+1])return i+clamp((y-offsets[i])/Math.max(1,offsets[i+1]-offsets[i]),0,1);
@@ -947,75 +1029,132 @@ function basePose(progress){
 function minimumZoom(base=basePose(sceneProgress())){
  return Math.min(minZoom,Math.max(.03,.80*poseForScene(0).s/Math.max(.04,base.s)));
 }
+function selectedCard(n=Math.round(sceneProgress())){
+ if(n===HERO_SCENE)return hero;
+ if(isBranchScene(n))return data[branchIndex(n)][activeGallery[branchIndex(n)]];
+ return null;
+}
+function cardBounds(c){
+ if(!c)return null;
+ // Hero includes the inscription, not just the photograph itself.
+ return {left:c.x-(c.branch===-1?61:c.w*.52),right:c.x+(c.branch===-1?61:c.w*.52),
+  top:c.y-c.h*.52,bottom:c.y+c.h*.52+(c.branch===-1?39:0)};
+}
+function maximumZoom(base=basePose(sceneProgress())){
+ if(!mobileNav.matches)return maxZoom;
+ const bounds=cardBounds(selectedCard()),[vw,vh]=viewportSize();
+ if(!bounds)return Math.min(maxZoom,3.6/Math.max(.04,base.s));
+ const fit=Math.min((vw-16)/(bounds.right-bounds.left),(vh-18)/(bounds.bottom-bounds.top),3.6);
+ return Math.max(1,Math.min(maxZoom,fit/Math.max(.04,base.s)));
+}
 function constrainManualZoom(base){
- const next=clamp(manualZoom,minimumZoom(base),maxZoom);
+ const next=clamp(manualZoom,minimumZoom(base),maximumZoom(base));
  if(next===manualZoom)return;
  const r=next/manualZoom;
  manualZoom=next;manualPanX*=r;manualPanY*=r;
 }
 function applyManualZoom(base){
- const [vw,vh]=viewportSize(),z=clamp(manualZoom,minimumZoom(base),maxZoom),s=base.s*z,ww=W*s,hh=H*s;
- const x=(base.x-vw/2)*z+vw/2+manualPanX;
- const y=(base.y-vh/2)*z+vh/2+manualPanY;
- return {s,x:ww<=vw?(vw-ww)/2:clamp(x,vw-ww,0),y:hh<=vh?(vh-hh)/2:clamp(y,vh-hh,0)};
+ const [vw,vh]=viewportSize(),z=clamp(manualZoom,minimumZoom(base),maximumZoom(base)),s=base.s*z,ww=W*s,hh=H*s;
+ let x=(base.x-vw/2)*z+vw/2+manualPanX;
+ let y=(base.y-vh/2)*z+vh/2+manualPanY;
+ x=ww<=vw?(vw-ww)/2:clamp(x,vw-ww,0);
+ y=hh<=vh?(vh-hh)/2:clamp(y,vh-hh,0);
+ // In a mobile close-up the selected frame and hero caption must not leave the screen.
+ // At wide angle the entire composition remains freely visible.
+ const bounds=mobileNav.matches&&z>=.78?cardBounds(selectedCard()):null;
+ if(bounds){
+  const pad=8;
+  const minX=pad-bounds.left*s,maxX=vw-pad-bounds.right*s;
+  const minY=pad-bounds.top*s,maxY=vh-pad-bounds.bottom*s;
+  x=minX<=maxX?clamp(x,minX,maxX):(minX+maxX)/2;
+  y=minY<=maxY?clamp(y,minY,maxY):(minY+maxY)/2;
+ }
+ return {s,x,y};
 }
 function desiredPose(progress){return applyManualZoom(basePose(progress))}
 function updateZoomHUD(base=basePose(sceneProgress())){
- const label=Math.round(manualZoom*100)+"%";
+ const label=Math.round((mobileNav.matches?base.s/Math.max(.04,poseForScene(0).s):1)*manualZoom*100)+"%";
  if(label!==lastZoomLabel){$("zoomReset").textContent=label;lastZoomLabel=label}
  const atLimit=manualZoom<=minimumZoom(base)+.005;
  $("zoomOut").disabled=atLimit;
  $("zoomOut").title=atLimit?"Мінімальний масштаб усієї композиції":"Віддалити";
- $("zoomIn").disabled=manualZoom>=maxZoom-.005;
+ $("zoomIn").disabled=manualZoom>=maximumZoom(base)-.005;
 }
 function resetManualZoom(render=true){
  manualZoom=1;manualPanX=0;manualPanY=0;pinchGesture=null;
+ galleryManual=false;galleryWide=false;
  updateZoomHUD();if(render)requestRender();
 }
+function markGalleryManual(base=basePose(sceneProgress())){
+ if(!isBranchScene(Math.round(sceneProgress())))return;
+ galleryManual=true;
+ if(base.s*manualZoom/Math.max(.04,poseForScene(0).s)<=1.65)galleryWide=true;
+}
+function finishWideGallery(){
+ const n=Math.round(sceneProgress());
+ if(!galleryWide||!isBranchScene(n))return;
+ const bi=branchIndex(n);
+ if(activeGallery[bi]===0)return;
+ // Return to the main photo without moving the displayed panoramic camera.
+ const before=applyManualZoom(basePose(sceneProgress()));
+ activeGallery[bi]=0;uiPhoto=-1;
+ const base=basePose(sceneProgress()),[vw,vh]=viewportSize();
+ manualZoom=clamp(before.s/base.s,minimumZoom(base),maximumZoom(base));
+ manualPanX=before.x-((base.x-vw/2)*manualZoom+vw/2);
+ manualPanY=before.y-((base.y-vh/2)*manualZoom+vh/2);
+ updateHUD(n);
+}
 function changeZoom(factor){
- const next=clamp(manualZoom*factor,minimumZoom(),maxZoom);
+ const next=clamp(manualZoom*factor,minimumZoom(),maximumZoom());
  const r=next/manualZoom;manualZoom=next;manualPanX*=r;manualPanY*=r;
+ if(Math.abs(r-1)>.001){markGalleryManual();finishWideGallery()}
  updateZoomHUD();requestRender();
 }
 function updateCards(progress){
- const near=Math.round(progress);
+ const near=Math.round(progress),camera=pose||desiredPose(progress),ratio=camera.s/Math.max(.04,poseForScene(0).s);
+ // One tree coordinate system for every frame: panorama shows all seven main
+ // memories, regardless of which branch was previously selected.
+ const extras=ease(clamp((ratio-1.65)/.9,0,1));
+ const [vw,vh]=viewportSize();
  for(const c of cards){
-  const ov=1-clamp(progress/0.7,0,1);
-  let opacity=0,scale=1,interactive=false,active=false;
-  if(c.branch===-1){
-   const own=clamp(1-Math.abs(progress-HERO_SCENE),0,1);
-   // The portrait stays visible throughout the overview-to-portrait camera trip.
-   opacity=1-clamp(progress-HERO_SCENE,0,1);
-   interactive=near===0||near===HERO_SCENE;
-   active=near===HERO_SCENE;
-   if(active)scale=1+.15*own;
-  }else{
-   const scene=sceneForBranch(c.branch);
-   const own=clamp(1-Math.abs(progress-scene),0,1);
-   if(c.i===0){opacity=Math.max(.92*ov,own*(activeGallery[c.branch]===0?1:.58));interactive=near===0||near===scene}
-   else{opacity=own*(activeGallery[c.branch]===c.i?1:.72);interactive=near===scene}
-   active=near===scene&&activeGallery[c.branch]===c.i;
-   if(active)scale=1+.15*own;
+  const active=c.branch===-1?near===HERO_SCENE:near===sceneForBranch(c.branch)&&activeGallery[c.branch]===c.i;
+  const primary=c.i===0;
+  const onSelectedBranch=isBranchScene(near)&&c.branch===branchIndex(near);
+  // The overview and manual zoom never reveal the other branches' galleries.
+  // Retain a deliberately selected photo only in a close-up, until a wide shot
+  // closes that gallery; the next explicit gallery action reopens it.
+  const showExtra=onSelectedBranch&&(!galleryManual||(active&&!galleryWide));
+  const opacity=primary?1:(showExtra?extras*(active?1:.9):0);
+  // All cards stay attached to their original anchors, and no frame grows
+  // independently of the common camera when returning to the tree overview.
+  const scale=1;
+  const cx=c.x*camera.s+camera.x,cy=c.y*camera.s+camera.y;
+  const visible=cx+c.w*camera.s/2>0&&cx-c.w*camera.s/2<vw&&cy+c.h*camera.s/2>0&&cy-c.h*camera.s/2<vh;
+  const interactive=visible&&opacity>.35;
+  const key=[opacity.toFixed(2),active,interactive,visible].join("/");
+  if(c.renderKey!==key){
+   c.renderKey=key;
+   c.hanger.style.setProperty("--memory-opacity",opacity.toFixed(2));
+   c.hanger.classList.toggle("is-visible",opacity>.05&&visible);
+   c.hanger.classList.toggle("is-active",active&&extras>.5);
+   c.el.style.setProperty("--card-scale",String(scale));
+   c.el.classList.toggle("interactive",interactive);
+   c.el.classList.toggle("is-active",active&&extras>.5);
+   c.el.tabIndex=interactive?0:-1;
+   c.el.setAttribute("aria-hidden",interactive?"false":"true");
   }
-  c.hanger.style.setProperty("--memory-opacity",opacity.toFixed(3));
-  c.hanger.classList.toggle("is-visible",opacity>.05);
-  c.hanger.classList.toggle("is-active",active);
-  c.el.style.setProperty("--card-scale",scale.toFixed(3));
   if(c.caption){
    const dy=c.y-c.h/2-c.anchor[1];
-   c.caption.style.top=(dy+c.h*scale+5.5).toFixed(2)+"px";
-   // Keep the small inscription readable when the whole tree is shown.
-   const labelZoom=clamp(1.05/Math.max(.04,pose?.s||1),1,3.7);
-   c.caption.style.setProperty("--caption-zoom",labelZoom.toFixed(3));
+   c.caption.style.top=(dy+c.h+5.5).toFixed(2)+"px";
+   const labelZoom=clamp(1.05/Math.max(.04,camera.s),1,3.7);
+   const value=labelZoom.toFixed(2);
+   if(c.captionZoom!==value){c.captionZoom=value;c.caption.style.setProperty("--caption-zoom",value)}
   }
-  c.el.classList.toggle("interactive",interactive&&opacity>.2);
-  c.el.classList.toggle("is-active",active);
-  // Лише видимі та доречні фото доступні для клавіатури.
-  c.el.tabIndex=interactive&&(near===0||active||c.branch===-1)?0:-1;
-  c.el.setAttribute("aria-hidden",interactive?"false":"true");
  }
 }
 function updateHUD(scene){
+ const changed=scene!==current;
+ if(changed){galleryManual=false;galleryWide=false}
  current=scene;
  const gallery=isBranchScene(scene),bi=branchIndex(scene);
  const p=gallery?activeGallery[bi]:0;
@@ -1053,34 +1192,27 @@ function houseVisibleInWideView(progress,camera){
   camera.y+1470*camera.s<=vh+2 && camera.y+1360*camera.s>=0 &&
   camera.x+943*camera.s<=vw+2 && camera.x+765*camera.s>=-2;
 }
-function baseLandscapePose(camera,progress=sceneProgress(),wide=0){
- const base=poseForScene(0);
+// v41 — єдина світова площина. Коріння, будинок і поле мають нерухому
+// спільну точку контакту незалежно від сцени, масштабу та розмірів дисплея.
+// 1320: задній край кореневої основи. 770: уже всередині поля (горизонт ~708).
+const groundWorldY=1320,groundImageY=770;
+function landscapePose(camera){
+ const overview=poseForScene(0);
  const w=Math.max(1,landscape.clientWidth),h=Math.max(1,landscape.clientHeight);
  const vx=viewport.offsetLeft||0,vy=viewport.offsetTop||0;
- const ratio=camera.s/Math.max(.04,base.s),scale=Math.max(1,ratio*1.05);
- const x=vx+camera.x-ratio*(vx+base.x)-(scale-ratio)*w/2;
- const y=vy+camera.y-ratio*(vy+base.y)-(scale-ratio)*h/2;
- const ordinaryY=clamp(y,h-h*scale,0);
- // v35: ground the house on the far field, not against a mountain/sky wash.
- // Source y=735 is safely inside the ochre field (below the painted horizon).
- // The cottage's painted grass contact point is y=1360 in the tree world.
- // This aligns the two planes at the root scene on ANY screen aspect ratio.
- const groundWorldY=1360,groundImageY=735;
+ const ratio=camera.s/Math.max(.04,overview.s);
+ const scale=ratio*1.05;
  const cover=Math.max(w/1536,h/1024),imageTop=(h-1024*cover)/2;
- const groundedY=vy+camera.y+groundWorldY*camera.s-scale*(imageTop+groundImageY*cover);
- const arrival=Math.max(wide,ease(clamp(progress-(LAST-1),0,1)));
- return {x:clamp(x,w-w*scale,0),y:ordinaryY+(groundedY-ordinaryY)*arrival,s:scale,ratio};
+ // Reference horizontal origin at the full-tree view; then apply exactly
+ // the same translation and zoom as the foreground camera.
+ const x=vx+camera.x-ratio*(vx+overview.x)-(.05*ratio)*w/2;
+ // Project the world's soil point to the field, EVERY animation frame,
+ // including whilst zooming, moving, switching branches, and after nightfall.
+ const y=vy+camera.y+groundWorldY*camera.s-scale*(imageTop+groundImageY*cover);
+ return {x,y,s:scale,ratio};
 }
-function landscapePose(camera,base=basePose(sceneProgress())){
- const p=sceneProgress(),b=baseLandscapePose(base,p,finalWideWeight(p,camera)),z=camera.s/Math.max(.04,base.s);
- const vx=viewport.offsetLeft||0,vy=viewport.offsetTop||0;
- // Both layers are mapped about the identical camera origin, including header/safe area.
- const dx=vx+camera.x-z*(vx+base.x);
- const dy=vy+camera.y-z*(vy+base.y);
- return {x:dx+z*b.x,y:dy+z*b.y,s:z*b.s,ratio:z*b.ratio};
-}
-function syncLandscape(camera,base){
- const b=landscapePose(camera,base);
+function syncLandscape(camera){
+ const b=landscapePose(camera);
  landscape.style.transform="translate3d("+b.x.toFixed(3)+"px,"+b.y.toFixed(3)+"px,0) scale("+b.s.toFixed(6)+")";
 }
 const rootHouseWorld=$("rootHouseWorld");
@@ -1102,7 +1234,7 @@ function tick(now){
  constrainManualZoom(base);
  updateZoomHUD(base);
  const target=applyManualZoom(base),dt=lastTime?Math.min(50,now-lastTime):16;
- const blend=(reduce.matches||pinchGesture)?1:1-Math.exp(-dt/110);
+ const blend=(reduce.matches||pinchGesture||touchGesture?.panning)?1:1-Math.exp(-dt/95);
  if(!pose)pose=target;
  else pose={s:pose.s+(target.s-pose.s)*blend,x:pose.x+(target.x-pose.x)*blend,y:pose.y+(target.y-pose.y)*blend};
  const err=Math.abs(target.x-pose.x)+Math.abs(target.y-pose.y)+Math.abs(target.s-pose.s)*100;
@@ -1111,14 +1243,15 @@ function tick(now){
  artWorld.style.transform=world.style.transform;
  artWorld.style.visibility="visible";
  // Фон рухається в тому самому кадрі та в тому самому напрямку, що й дерево.
- syncLandscape(pose,base);
+ syncLandscape(pose);
  syncRootHouse(p,err);
- world.style.visibility="visible";updateCards(p);updateHUD(Math.round(p));
+ world.style.visibility="visible";updateHUD(Math.round(p));updateCards(p);
  $("experience").classList.add("interactive-ready");lastTime=now;
  if(err>=.15&&!reduce.matches)requestRender();
 }
 function requestRender(){if(!frame)frame=requestAnimationFrame(tick)}
 function scrollPage(top,smooth=false){
+ if(mobileNav.matches)return;
  const root=document.documentElement;
  if(!smooth){
   const prev=root.style.scrollBehavior;
@@ -1131,6 +1264,15 @@ function scrollPage(top,smooth=false){
 }
 function goScene(n){
  n=clamp(n,0,LAST);
+ if(mobileNav.matches){
+  const previous=mobileScene;
+  if(n!==previous){mobileScene=n;resetManualZoom(false)}
+  else if(n===0)resetManualZoom(false);
+  updateHUD(n);
+  if(previous!==n&&isBranchScene(previous))activeGallery[branchIndex(previous)]=0;
+  suppressClickUntil=Math.max(suppressClickUntil,performance.now()+120);
+  requestRender();return;
+ }
  if(n!==current)resetManualZoom(false);
  scrollPage(offsets[n]||0,!reduce.matches);
  requestRender();
@@ -1139,7 +1281,7 @@ function setPhoto(i){
  if(!isBranchScene(current))return;
  const bi=branchIndex(current);
  const next=clamp(Math.round(i),0,data[bi].length-1);
- if(next!==activeGallery[bi])resetManualZoom(false);
+ if(next!==activeGallery[bi]||galleryManual)resetManualZoom(false);
  activeGallery[bi]=next;
  uiPhoto=-1;requestRender()
 }
@@ -1149,6 +1291,7 @@ function shiftPhysical(direction){
  setPhoto(activeGallery[bi]+direction*branches[bi].side);
 }
 function onScroll(){
+ if(mobileNav.matches)return;
  if(Math.abs(sceneProgress()-current)>.08&&(manualZoom!==1||manualPanX||manualPanY))resetManualZoom(false);
  lastScrollAt=performance.now();
  requestRender();clearTimeout(settleTimer);
@@ -1194,7 +1337,8 @@ function resize(){
  const previous=offsets.length?Math.round(sceneProgress()):0;
  const changed=measureApp();
  updateOffsets();alignSun();pose=null;lastTime=0;
- if(changed&&!isMemoryOpen()){
+ if(lightingStart)syncMoonPosition(dayNightState(performance.now()-lightingStart));
+ if(changed&&!isMemoryOpen()&&!mobileNav.matches){
   resetManualZoom(false);
   resizing=true;scrollPage(offsets[previous]||0,false);resizing=false;
  }
@@ -1203,6 +1347,13 @@ function resize(){
 window.addEventListener("resize",resize,{passive:true});
 window.addEventListener("orientationchange",()=>{setTimeout(resize,120)},{passive:true});
 if(window.visualViewport)window.visualViewport.addEventListener("resize",resize,{passive:true});
+mobileNav.addEventListener?.("change",()=>{
+ const old=current;
+ document.documentElement.classList.toggle("mobile-camera",mobileNav.matches);
+ mobileScene=old;updateOffsets();
+ if(!mobileNav.matches)scrollPage(offsets[old]||0,false);
+ resize();
+});
 if(window.ResizeObserver)new ResizeObserver(resize).observe(viewport);
 reduce.addEventListener?.("change",requestRender);
 $("zoomOut").onclick=()=>changeZoom(1/1.25);
@@ -1212,7 +1363,16 @@ $("begin").onclick=()=>goScene(HERO_SCENE);
 $("overview").onclick=()=>goScene(0);
 $("heroView").onclick=()=>goScene(HERO_SCENE);
 $("openHero").onclick=()=>openMemory(hero);
-$("up").onclick=()=>goScene(current-1);$("down").onclick=()=>goScene(current+1);
+// A tap advances the logical scene immediately, even while the previous
+// camera animation is still running. Never use Safari's scroll position.
+function navigateVertical(direction){
+ const from=mobileNav.matches?mobileScene:Math.round(sceneProgress());
+ const next=clamp(from+direction,0,LAST);
+ if(next===from)return;
+ if(isBranchScene(next))activeGallery[branchIndex(next)]=0;
+ goScene(next);
+}
+$("up").onclick=()=>navigateVertical(-1);$("down").onclick=()=>navigateVertical(1);
 $("left").onclick=()=>shiftPhysical(-1);$("right").onclick=()=>shiftPhysical(1);
 $("trunkBack").onclick=()=>setPhoto(0);
 $("scrub").addEventListener("input",e=>setPhoto(+e.currentTarget.value-1));
@@ -1230,14 +1390,18 @@ function pinchMetrics(touches){
   x:(a.clientX+b.clientX)/2-r.left,y:(a.clientY+b.clientY)/2-r.top};
 }
 function beginPinch(touches){
- const m=pinchMetrics(touches),camera=pose||desiredPose(sceneProgress());
+ const m=pinchMetrics(touches),camera=pose||desiredPose(sceneProgress()),base=basePose(sceneProgress()),[vw,vh]=viewportSize();
+ // Take over from the actually displayed camera, including an in-flight transition.
+ manualZoom=clamp(camera.s/base.s,minimumZoom(base),maximumZoom(base));
+ manualPanX=camera.x-((base.x-vw/2)*manualZoom+vw/2);
+ manualPanY=camera.y-((base.y-vh/2)*manualZoom+vh/2);
  pinchGesture={distance:m.distance,zoom:manualZoom,worldX:(m.x-camera.x)/camera.s,worldY:(m.y-camera.y)/camera.s};
  touchGesture=null;
 }
 function movePinch(touches){
  if(!pinchGesture)beginPinch(touches);
  const m=pinchMetrics(touches),g=pinchGesture,base=basePose(sceneProgress()),[vw,vh]=viewportSize();
- manualZoom=clamp(g.zoom*m.distance/g.distance,minimumZoom(base),maxZoom);
+ manualZoom=clamp(g.zoom*m.distance/g.distance,minimumZoom(base),maximumZoom(base));
  const s=base.s*manualZoom;
  // Keep the selected world point beneath the midpoint of the user's fingers.
  manualPanX=m.x-g.worldX*s-((base.x-vw/2)*manualZoom+vw/2);
@@ -1245,6 +1409,7 @@ function movePinch(touches){
  const bounded=applyManualZoom(base);
  manualPanX=bounded.x-((base.x-vw/2)*manualZoom+vw/2);
  manualPanY=bounded.y-((base.y-vh/2)*manualZoom+vh/2);
+ if(Math.abs(m.distance/g.distance-1)>.025)markGalleryManual(base);
  updateZoomHUD();requestRender();
 }
 viewport.addEventListener("touchstart",e=>{
@@ -1252,7 +1417,8 @@ viewport.addEventListener("touchstart",e=>{
  if(e.touches.length===2){beginPinch(e.touches);return}
  if(e.touches.length!==1){touchGesture=null;return}
  if(pinchGesture)return;
- const t=e.touches[0];touchGesture={id:t.identifier,x:t.clientX,y:t.clientY,scene:current,axis:null};
+ const t=e.touches[0];touchGesture={id:t.identifier,x:t.clientX,y:t.clientY,scene:current,axis:null,
+  panX:manualPanX,panY:manualPanY,canPan:manualZoom>1.06,panning:false};
 },{passive:true});
 viewport.addEventListener("touchmove",e=>{
  if(e.touches.length===2){
@@ -1264,10 +1430,19 @@ viewport.addEventListener("touchmove",e=>{
  const dx=t.clientX-touchGesture.x,dy=t.clientY-touchGesture.y;
  if(!touchGesture.axis)touchGesture.axis=gestureAxis(dx,dy);
  if(touchGesture.axis&&e.cancelable)e.preventDefault();
+ if(touchGesture.canPan&&touchGesture.axis){
+  touchGesture.panning=true;
+  manualPanX=touchGesture.panX+dx;manualPanY=touchGesture.panY+dy;
+  const base=basePose(sceneProgress()),[vw,vh]=viewportSize(),bounded=applyManualZoom(base);
+  manualPanX=bounded.x-((base.x-vw/2)*manualZoom+vw/2);
+  manualPanY=bounded.y-((base.y-vh/2)*manualZoom+vh/2);
+  requestRender();
+ }
 },{passive:false});
 viewport.addEventListener("touchend",e=>{
  if(pinchGesture){
   pinchGesture=null;touchGesture=null;suppressClickUntil=performance.now()+450;
+  finishWideGallery();requestRender();
   if(e.cancelable)e.preventDefault();return;
  }
  if(!touchGesture)return;
@@ -1275,13 +1450,21 @@ viewport.addEventListener("touchend",e=>{
  const t=Array.from(e.changedTouches).find(t=>t.identifier===g.id);
  if(!t||e.touches.length)return;
  const dx=t.clientX-g.x,dy=t.clientY-g.y,axis=g.axis||gestureAxis(dx,dy);
- if(!axis||Math.max(Math.abs(dx),Math.abs(dy))<33)return;
+ if(g.panning){
+  if(e.cancelable)e.preventDefault();
+  suppressClickUntil=performance.now()+350;return;
+ }
+ if(!axis||Math.max(Math.abs(dx),Math.abs(dy))<29)return;
  if(e.cancelable)e.preventDefault();
- suppressClickUntil=performance.now()+450;
- if(axis==="y")goScene(g.scene+(dy<0?1:-1));
+ suppressClickUntil=performance.now()+350;
+ if(axis==="y"&&g.scene===current)navigateVertical(dy<0?1:-1);
  else if(isBranchScene(g.scene)&&g.scene===current)shiftPhysical(dx<0?1:-1);
 },{passive:false});
-viewport.addEventListener("touchcancel",()=>{touchGesture=null;pinchGesture=null},{passive:true});
+viewport.addEventListener("touchcancel",()=>{touchGesture=null;pinchGesture=null;finishWideGallery();requestRender();suppressClickUntil=performance.now()+300},{passive:true});
+ // Safari implements gesture events in addition to touch events; prevent only
+ // native page zoom inside the camera, not the rest of the document.
+ for(const event of ["gesturestart","gesturechange","gestureend"])
+ viewport.addEventListener(event,e=>{if(e.cancelable)e.preventDefault()},{passive:false});
 // Mouse/trackpad gestures remain as before; touch is handled once above.
 viewport.addEventListener("pointerdown",e=>{
  if(e.pointerType==="touch"||e.button!==0||!e.isPrimary)return;
@@ -1397,7 +1580,7 @@ $("closeMemory").onclick=closeMemory;$("fallbackBackdrop").onclick=closeMemory;
 dialog.addEventListener("click",e=>{if(e.target===dialog)closeMemory()});
 dialog.addEventListener("cancel",e=>{e.preventDefault();closeMemory()});
 dialog.addEventListener("close",finishMemoryDialog);
-const DAY_NIGHT_MS=40000;
+const DAY_NIGHT_MS=60000;
 let lightingStart=0,lightingTimer=0;
 function mixRGB(a,b,t){
  return "rgb("+a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(",")+")";
@@ -1405,13 +1588,36 @@ function mixRGB(a,b,t){
 function dayNightState(elapsed){
  const t=clamp(elapsed/DAY_NIGHT_MS,0,1);
  const dark=ease(clamp((t-.12)/.88,0,1));
- const emerge=ease(clamp((t-.43)/.57,0,1));
  const reveal=ease(clamp(t/.045,0,1));
  return {t,dark,sunY:54.2+11.65*t,erase:reveal,
   sun:reveal*(1-ease(clamp((t-.96)/.04,0,1))),
-  moonY:63-40.5*emerge,moon:ease(clamp((t-.47)/.38,0,1)),
+  moonTravel:t,moon:ease(clamp(t/.20,0,1))*(.70+.30*ease(t)),
   stars:ease(clamp((t-.60)/.40,0,1)),
   cast:ease(clamp((t-.60)/.40,0,1))};
+}
+// v43: the moon makes one slow, continuous 60-second left-to-right
+// journey. The endpoints are referenced to the overview camera and the
+// actual treetop, then converted to the landscape's stable coordinates.
+// This keeps the trajectory coherent with all camera zooms and screen sizes.
+function moonPath(travel){
+ const overview=poseForScene(0),b=landscapePose(overview);
+ const w=Math.max(1,landscape.clientWidth),h=Math.max(1,landscape.clientHeight);
+ const cover=Math.max(w/1536,h/1024),iw=1536*cover,ih=1024*cover;
+ const left=(w-iw)/2,top=(h-ih)/2;
+ const radius=iw*b.s*.0365/2;
+ const fromX=-radius*1.8,fromY=h*.36;
+ // Rest slightly to the left of the apex at crown height, never behind it.
+ const toX=(viewport.offsetLeft||0)+overview.x+W*.28*overview.s;
+ const toY=Math.max(radius+12,(viewport.offsetTop||0)+overview.y+H*.028*overview.s);
+ const q=clamp(travel,0,1),rise=Math.sin(q*Math.PI/2);
+ const sx=fromX+(toX-fromX)*q,sy=fromY+(toY-fromY)*rise;
+ return {x:(((sx-b.x)/b.s-left)/iw)*100,
+  y:clamp((((sy-b.y)/b.s-top)/ih)*100,2,48)};
+}
+function syncMoonPosition(state){
+ const m=moonPath(reduce.matches?1:state.moonTravel),style=$("experience").style;
+ style.setProperty("--moon-x",m.x.toFixed(3)+"%");
+ style.setProperty("--moon-pos",m.y.toFixed(3)+"%");
 }
 function applyDayNight(elapsed){
  const d=dayNightState(elapsed),night=d.dark,style=$("experience").style;
@@ -1426,7 +1632,7 @@ function applyDayNight(elapsed){
  put("--sun-erase",d.erase.toFixed(4));
  put("--sun-show",(d.sun*.91).toFixed(4));
  put("--sun-pos",(reduce.matches?54.2:d.sunY).toFixed(3)+"%");
- put("--moon-pos",(reduce.matches?22.5:d.moonY).toFixed(3)+"%");
+ syncMoonPosition(d);
  put("--moon-show",d.moon.toFixed(4));
  put("--star-show",(d.stars*.82).toFixed(4));
  put("--art-luma",(1-.44*night).toFixed(4));
